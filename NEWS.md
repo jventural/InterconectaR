@@ -1,3 +1,16 @@
+# InterconectaR 1.1.0
+
+## New functions to prepare the data before estimating a network
+
+* `missing_summary()`: blanks per item and per person, incomplete questionnaires and, with `group`,
+  whether the people with blanks differ by group (chi-squared test).
+* `floor_ceiling()`: percentage of people in the lowest and highest option of each item, the least used
+  option and the skewness, with a flag above `cutoff`.
+* `compare_correlations()`: the same EGA with Pearson, Spearman and `"auto"` (polychoric or tetrachoric):
+  dimensions, edges and edges shared with the `"auto"` network.
+* `redundant_pairs()`: item pairs with weighted topological overlap (wTO) above `cut_off`, from
+  `EGAnet::UVA()`, with their correlation and the size of the redundancy.
+
 # InterconectaR 1.0.1
 
 First version submitted to CRAN.

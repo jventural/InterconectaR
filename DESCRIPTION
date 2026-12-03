@@ -1,6 +1,6 @@
 Package: InterconectaR
-Version: 1.0.1
-Date: 2026-10-05
+Version: 1.1.0
+Date: 2026-12-03
 Title: Psychological Network Analysis and Psychometric Insights
 Encoding: UTF-8
 Authors@R: person("José", "Ventura-León",
@@ -16,7 +16,9 @@ Description: Estimates psychological networks by group for research in
     networks with the variance explained of each node. It also estimates
     an a priori sample size for EGA through Monte Carlo simulation and
     includes an interactive application to plan the sample size of a
-    network study. Methods follow Epskamp, Borsboom
+    network study, and helps prepare the data before estimating the
+    network: missing responses, floor and ceiling effects, the choice of
+    correlation and redundant item pairs. Methods follow Epskamp, Borsboom
     and Fried (2018) <doi:10.3758/s13428-017-0862-1> and Golino and
     Epskamp (2017) <doi:10.1371/journal.pone.0174035>.
 License: GPL (>= 3)
