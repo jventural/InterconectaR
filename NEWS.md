@@ -1,3 +1,12 @@
+# InterconectaR 1.3.0
+
+## New function
+
+* `stability_summary()`: item stability (`EGAnet::itemStability()`) and structural consistency
+  (`EGAnet::dimensionStability()`) from a `bootEGA()` result in one call, as two rounded tables and two
+  bar plots with a dashed reference line at `cutoff` (0.70 by default), with the theme and community
+  colours of the `EGAnet` plots. Printing the result shows both tables.
+
 # InterconectaR 1.2.0
 
 ## New function
