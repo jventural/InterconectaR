@@ -1,6 +1,6 @@
 Package: InterconectaR
-Version: 1.1.0
-Date: 2026-12-03
+Version: 1.2.0
+Date: 2026-12-09
 Title: Psychological Network Analysis and Psychometric Insights
 Encoding: UTF-8
 Authors@R: person("José", "Ventura-León",
@@ -18,9 +18,11 @@ Description: Estimates psychological networks by group for research in
     includes an interactive application to plan the sample size of a
     network study, and helps prepare the data before estimating the
     network: missing responses, floor and ceiling effects, the choice of
-    correlation and redundant item pairs. Methods follow Epskamp, Borsboom
-    and Fried (2018) <doi:10.3758/s13428-017-0862-1> and Golino and
-    Epskamp (2017) <doi:10.1371/journal.pone.0174035>.
+    correlation and redundant item pairs. It also plots, for each item, the
+    share of bootstrap replicates of EGA in which it falls in each
+    community. Methods follow Epskamp, Borsboom and Fried (2018)
+    <doi:10.3758/s13428-017-0862-1> and Golino and Epskamp (2017)
+    <doi:10.1371/journal.pone.0174035>.
 License: GPL (>= 3)
 URL: https://github.com/jventural/InterconectaR
 BugReports: https://github.com/jventural/InterconectaR/issues
@@ -68,5 +70,5 @@ Suggests:
     shiny,
     viridis
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.2
 NeedsCompilation: no
+Config/roxygen2/version: 8.1.2

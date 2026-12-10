@@ -12,7 +12,7 @@ plot_failure_decomposition(x, order_targets = NULL, ...)
 \item{order_targets}{Optional character vector reordering the failure-mode
 priorities for the metric targets. The default order is
 \code{convergence -> dimensions -> targets in the order they appear in
-  x$targets -> success}.}
+x$targets -> success}.}
 
 \item{...}{Ignored.}
 }

@@ -35,6 +35,7 @@ export(plot_avg_TEFI)
 export(plot_centrality_by_group)
 export(plot_centrality_stability)
 export(plot_failure_decomposition)
+export(plot_item_allocation)
 export(plot_latent_network_diagram)
 export(plot_lvm)
 export(plot_net)
@@ -58,164 +59,208 @@ export(summarise_case_drop_stability)
 export(summarise_nonparametric_edges)
 export(summary_metrics)
 importFrom(Cairo,CairoPNG)
-importFrom(EGAnet,EGA)
-importFrom(EGAnet,bootEGA)
-importFrom(EGAnet,net.scores)
-importFrom(RColorBrewer,brewer.pal)
-importFrom(RColorBrewer,brewer.pal.info)
-importFrom(bootnet,corStability)
-importFrom(bootnet,estimateNetwork)
+importFrom(EGAnet,
+  EGA,
+  bootEGA,
+  net.scores
+)
+importFrom(RColorBrewer,
+  brewer.pal,
+  brewer.pal.info
+)
+importFrom(bootnet,
+  corStability,
+  estimateNetwork
+)
 importFrom(correlation,correlation)
-importFrom(cowplot,draw_label)
-importFrom(cowplot,ggdraw)
-importFrom(dplyr,"%>%")
-importFrom(dplyr,across)
-importFrom(dplyr,all_of)
-importFrom(dplyr,any_of)
-importFrom(dplyr,arrange)
-importFrom(dplyr,bind_cols)
-importFrom(dplyr,bind_rows)
-importFrom(dplyr,case_when)
-importFrom(dplyr,desc)
-importFrom(dplyr,distinct)
-importFrom(dplyr,filter)
-importFrom(dplyr,group_by)
-importFrom(dplyr,group_nest)
-importFrom(dplyr,if_else)
-importFrom(dplyr,inner_join)
-importFrom(dplyr,left_join)
-importFrom(dplyr,mutate)
-importFrom(dplyr,n)
-importFrom(dplyr,pull)
-importFrom(dplyr,rename)
-importFrom(dplyr,rename_at)
-importFrom(dplyr,select)
-importFrom(dplyr,starts_with)
-importFrom(dplyr,summarise)
-importFrom(dplyr,tibble)
-importFrom(dplyr,transmute)
+importFrom(cowplot,
+  draw_label,
+  ggdraw
+)
+importFrom(dplyr,
+  "%>%",
+  across,
+  all_of,
+  any_of,
+  arrange,
+  bind_cols,
+  bind_rows,
+  case_when,
+  desc,
+  distinct,
+  filter,
+  group_by,
+  group_nest,
+  if_else,
+  inner_join,
+  left_join,
+  mutate,
+  n,
+  pull,
+  rename,
+  rename_at,
+  select,
+  starts_with,
+  summarise,
+  tibble,
+  transmute
+)
 importFrom(forcats,fct_reorder)
-importFrom(future,multisession)
-importFrom(future,plan)
+importFrom(future,
+  multisession,
+  plan
+)
 importFrom(future.apply,future_lapply)
-importFrom(ggforce,geom_arc)
-importFrom(ggforce,geom_circle)
-importFrom(ggplot2,aes)
-importFrom(ggplot2,annotate)
-importFrom(ggplot2,annotation_custom)
-importFrom(ggplot2,annotation_raster)
-importFrom(ggplot2,coord_cartesian)
-importFrom(ggplot2,coord_equal)
-importFrom(ggplot2,coord_flip)
-importFrom(ggplot2,element_blank)
-importFrom(ggplot2,element_line)
-importFrom(ggplot2,element_rect)
-importFrom(ggplot2,element_text)
-importFrom(ggplot2,expansion)
-importFrom(ggplot2,facet_grid)
-importFrom(ggplot2,facet_wrap)
-importFrom(ggplot2,geom_col)
-importFrom(ggplot2,geom_curve)
-importFrom(ggplot2,geom_hline)
-importFrom(ggplot2,geom_label)
-importFrom(ggplot2,geom_line)
-importFrom(ggplot2,geom_point)
-importFrom(ggplot2,geom_ribbon)
-importFrom(ggplot2,geom_segment)
-importFrom(ggplot2,geom_text)
-importFrom(ggplot2,geom_tile)
-importFrom(ggplot2,geom_vline)
-importFrom(ggplot2,ggplot)
-importFrom(ggplot2,ggtitle)
-importFrom(ggplot2,guide_legend)
-importFrom(ggplot2,guides)
-importFrom(ggplot2,labs)
-importFrom(ggplot2,margin)
-importFrom(ggplot2,scale_color_brewer)
-importFrom(ggplot2,scale_color_discrete)
-importFrom(ggplot2,scale_color_manual)
-importFrom(ggplot2,scale_fill_manual)
-importFrom(ggplot2,scale_linewidth)
-importFrom(ggplot2,scale_shape_discrete)
-importFrom(ggplot2,scale_shape_manual)
-importFrom(ggplot2,scale_x_continuous)
-importFrom(ggplot2,scale_y_continuous)
-importFrom(ggplot2,theme)
-importFrom(ggplot2,theme_bw)
-importFrom(ggplot2,theme_minimal)
-importFrom(ggplot2,theme_void)
-importFrom(ggplot2,vars)
-importFrom(ggplot2,xlab)
-importFrom(ggplot2,xlim)
-importFrom(ggplot2,ylab)
-importFrom(ggplot2,ylim)
-importFrom(ggplotify,as.ggplot)
-importFrom(ggplotify,as.grob)
-importFrom(grDevices,as.raster)
-importFrom(grDevices,col2rgb)
-importFrom(grDevices,colorRamp)
-importFrom(grDevices,colorRampPalette)
-importFrom(grDevices,dev.off)
-importFrom(grDevices,heat.colors)
-importFrom(grDevices,jpeg)
-importFrom(grDevices,pdf)
-importFrom(grDevices,png)
-importFrom(grDevices,rainbow)
-importFrom(grDevices,rgb)
-importFrom(grDevices,terrain.colors)
+importFrom(ggforce,
+  geom_arc,
+  geom_circle
+)
+importFrom(ggplot2,
+  aes,
+  annotate,
+  annotation_custom,
+  annotation_raster,
+  coord_cartesian,
+  coord_equal,
+  coord_flip,
+  element_blank,
+  element_line,
+  element_rect,
+  element_text,
+  expansion,
+  facet_grid,
+  facet_wrap,
+  geom_col,
+  geom_curve,
+  geom_hline,
+  geom_label,
+  geom_line,
+  geom_point,
+  geom_ribbon,
+  geom_segment,
+  geom_text,
+  geom_tile,
+  geom_vline,
+  ggplot,
+  ggtitle,
+  guide_legend,
+  guides,
+  labs,
+  margin,
+  scale_color_brewer,
+  scale_color_discrete,
+  scale_color_manual,
+  scale_fill_manual,
+  scale_linewidth,
+  scale_shape_discrete,
+  scale_shape_manual,
+  scale_x_continuous,
+  scale_y_continuous,
+  theme,
+  theme_bw,
+  theme_minimal,
+  theme_void,
+  vars,
+  xlab,
+  xlim,
+  ylab,
+  ylim
+)
+importFrom(ggplotify,
+  as.ggplot,
+  as.grob
+)
+importFrom(grDevices,
+  as.raster,
+  col2rgb,
+  colorRamp,
+  colorRampPalette,
+  dev.off,
+  heat.colors,
+  jpeg,
+  pdf,
+  png,
+  rainbow,
+  rgb,
+  terrain.colors
+)
 importFrom(graphics,par)
-importFrom(grid,gList)
-importFrom(grid,gTree)
-importFrom(grid,rasterGrob)
-importFrom(grid,unit)
-importFrom(grid,viewport)
+importFrom(grid,
+  gList,
+  gTree,
+  rasterGrob,
+  unit,
+  viewport
+)
 importFrom(gridExtra,arrangeGrob)
 importFrom(lavaan,inspect)
-importFrom(magick,image_read)
-importFrom(magick,image_write)
+importFrom(magick,
+  image_read,
+  image_write
+)
 importFrom(mgm,mgm)
 importFrom(networktools,bridge)
-importFrom(patchwork,plot_annotation)
-importFrom(patchwork,plot_layout)
-importFrom(patchwork,wrap_plots)
+importFrom(patchwork,
+  plot_annotation,
+  plot_layout,
+  wrap_plots
+)
 importFrom(png,readPNG)
-importFrom(progressr,progressor)
-importFrom(progressr,with_progress)
-importFrom(purrr,imap_dfr)
-importFrom(purrr,map)
-importFrom(purrr,map2)
-importFrom(purrr,map_dfr)
-importFrom(qgraph,averageLayout)
-importFrom(qgraph,centralityTable)
-importFrom(qgraph,getWmat)
-importFrom(qgraph,qgraph)
-importFrom(qgraph,qgraph.loadings)
-importFrom(rlang,"!!")
-importFrom(rlang,":=")
-importFrom(rlang,.data)
-importFrom(rlang,quo)
-importFrom(rlang,sym)
+importFrom(progressr,
+  progressor,
+  with_progress
+)
+importFrom(purrr,
+  imap_dfr,
+  map,
+  map2,
+  map_dfr
+)
+importFrom(qgraph,
+  averageLayout,
+  centralityTable,
+  getWmat,
+  qgraph,
+  qgraph.loadings
+)
+importFrom(rlang,
+  "!!",
+  ":=",
+  .data,
+  quo,
+  sym
+)
 importFrom(scales,number_format)
-importFrom(semPlot,lisrelModel)
-importFrom(semPlot,semPaths)
-importFrom(stats,cor)
-importFrom(stats,cov2cor)
-importFrom(stats,end)
-importFrom(stats,median)
-importFrom(stats,na.omit)
-importFrom(stats,prcomp)
-importFrom(stats,predict)
-importFrom(stats,promax)
-importFrom(stats,sd)
-importFrom(stats,setNames)
-importFrom(stats,start)
-importFrom(tibble,as_tibble)
-importFrom(tibble,enframe)
-importFrom(tibble,rownames_to_column)
-importFrom(tibble,tibble)
-importFrom(tidyr,pivot_longer)
-importFrom(tidyr,separate)
+importFrom(semPlot,
+  lisrelModel,
+  semPaths
+)
+importFrom(stats,
+  cor,
+  cov2cor,
+  end,
+  median,
+  na.omit,
+  prcomp,
+  predict,
+  promax,
+  sd,
+  setNames,
+  start
+)
+importFrom(tibble,
+  as_tibble,
+  enframe,
+  rownames_to_column,
+  tibble
+)
+importFrom(tidyr,
+  pivot_longer,
+  separate
+)
 importFrom(tidyselect,where)
-importFrom(utils,head)
-importFrom(utils,modifyList)
-importFrom(utils,tail)
+importFrom(utils,
+  head,
+  modifyList,
+  tail
+)

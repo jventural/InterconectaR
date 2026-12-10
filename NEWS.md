@@ -1,3 +1,12 @@
+# InterconectaR 1.2.0
+
+## New function
+
+* `plot_item_allocation()`: plots the `all.dimensions` table of `EGAnet::itemStability()`, that is,
+  the share of bootstrap replicates in which each item falls in each community. It keeps the look of
+  the `EGAnet` item stability plot (theme, item order and community colours); each bar is one item and
+  adds up to 1. `EGAnet` stores this table but does not plot it.
+
 # InterconectaR 1.1.0
 
 ## New functions to prepare the data before estimating a network
