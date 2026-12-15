@@ -17,10 +17,21 @@
 #' @param ega The output of \code{EGAnet::EGA()}.
 #' @param boot Optional. The output of \code{EGAnet::bootEGA()} on the same
 #'   data. Adds the bootstrap dimensions, structural consistency and item
-#'   stability. Hierarchical results (\code{EGAnet::hierEGA()}) are not
-#'   supported.
+#'   stability. A bootEGA run on a hierarchical model is not supported; give
+#'   the hierEGA() output in \code{hier} instead.
 #' @param invariance Optional. The output of \code{EGAnet::invariance()}. Adds
 #'   the permutation test of the network loadings between groups.
+#' @param data Optional. The data frame of item responses given to
+#'   \code{EGA()}. Adds the preliminary item analysis: percentage of
+#'   respondents in the lowest and highest option of each item, with the 15\%
+#'   floor and ceiling criterion (never means: the items are ordinal), and the
+#'   figure of the response distribution in \code{\link{ega_report_word}}.
+#' @param uva Optional. The output of \code{EGAnet::UVA()}. Adds the redundant
+#'   pairs of items and whether the suggested items were kept.
+#' @param hier Optional. The output of \code{EGAnet::hierEGA()}. Adds the
+#'   lower-order and higher-order dimensions.
+#' @param wording Optional. The output of \code{EGAnet::riEGA()}. Adds the
+#'   random-intercept model of wording effects.
 #' @param language Language of the text: \code{"es"} (Spanish, default) or
 #'   \code{"en"} (English).
 #' @param model \code{"haiku"} (Claude Haiku 5.5, default: fast and cheap) or
@@ -54,12 +65,18 @@
 #' @return A list of class \code{ega_report} with:
 #' \describe{
 #'   \item{analysis}{Character. The data analysis section.}
-#'   \item{results}{Character. The results section.}
+#'   \item{results}{Character. The results section, all subsections together.}
+#'   \item{results_sections}{Named character vector. One text per results
+#'     subsection that has facts: \code{items}, \code{dimensionality},
+#'     \code{loadings}, \code{stability}, \code{invariance},
+#'     \code{additional}.}
 #'   \item{references}{Character vector. APA 7 entries of the sources cited in
 #'     the text, in alphabetical order.}
 #'   \item{facts}{List. Everything that was sent to the model.}
 #'   \item{model}{Character. The model that wrote the text.}
 #'   \item{usage}{List. Input and output tokens of the request.}
+#'   \item{inputs}{List. The EGAnet objects and data, used by
+#'     \code{\link{ega_report_word}} to draw the figures and the table.}
 #' }
 #' Printing the object shows the two sections and the references; to save
 #' them in Word, use \code{\link{ega_report_word}}.
@@ -81,7 +98,8 @@
 #' writeLines(c(rep_en$analysis, "", rep_en$results, "", rep_en$references),
 #'            "ega_report.txt")
 #' }
-ega_report <- function(ega, boot = NULL, invariance = NULL,
+ega_report <- function(ega, boot = NULL, invariance = NULL, data = NULL,
+                       uva = NULL, hier = NULL, wording = NULL,
                        language = c("es", "en"), model = c("haiku", "opus"),
                        api_key = Sys.getenv("ANTHROPIC_API_KEY")) {
   language <- match.arg(language)
@@ -101,6 +119,23 @@ ega_report <- function(ega, boot = NULL, invariance = NULL,
   if (!is.null(invariance) && !inherits(invariance, "invariance")) {
     stop("'invariance' must be the output of EGAnet::invariance().", call. = FALSE)
   }
+  if (!is.null(data)) {
+    if (!is.data.frame(data) && !is.matrix(data)) {
+      stop("'data' must be the data frame of item responses used in EGA().", call. = FALSE)
+    }
+    if (!length(intersect(colnames(data), as.character(ega$dim.variables$items)))) {
+      stop("'data' has none of the items of 'ega'.", call. = FALSE)
+    }
+  }
+  if (!is.null(uva) && !inherits(uva, "UVA")) {
+    stop("'uva' must be the output of EGAnet::UVA().", call. = FALSE)
+  }
+  if (!is.null(hier) && (is.null(hier$lower_order) || is.null(hier$higher_order))) {
+    stop("'hier' must be the output of EGAnet::hierEGA().", call. = FALSE)
+  }
+  if (!is.null(wording) && (is.null(wording$RI) || is.null(wording$EGA))) {
+    stop("'wording' must be the output of EGAnet::riEGA().", call. = FALSE)
+  }
   if (!is.character(api_key) || length(api_key) != 1L || !nzchar(api_key)) {
     stop("No Anthropic API key. Create one in the Claude Console and write ",
          "ANTHROPIC_API_KEY=sk-ant-... in your .Renviron (usethis::edit_r_environ()), ",
@@ -109,32 +144,39 @@ ega_report <- function(ega, boot = NULL, invariance = NULL,
   }
 
   facts <- ega_report_facts(ega, boot, invariance)
+  facts <- ega_report_facts_extra(facts, ega, data, uva, hier, wording)
+  facts$figures_and_tables <- ega_report_figures(facts, ega, boot, data, hier, language)
   refs <- ega_report_references(facts)
   prompt <- ega_report_prompt(facts, refs, language)
   model_id <- c(haiku = "claude-haiku-5-5", opus = "claude-opus-5-5")[[model]]
 
-  answer <- claude_messages(prompt$system, prompt$user, model_id, api_key)
+  answer <- claude_messages(prompt$system, prompt$user, model_id, api_key,
+                            schema = ega_report_schema())
   sections <- tryCatch(
     jsonlite::fromJSON(answer$text, simplifyVector = TRUE),
     error = function(e) NULL
   )
   if (is.null(sections) || is.null(sections$analysis) || is.null(sections$results)) {
-    stop("The answer of the model could not be read as the two sections.", call. = FALSE)
+    stop("The answer of the model could not be read as the report sections.", call. = FALSE)
   }
+  res <- unlist(sections$results[ega_report_section_keys()])
+  res <- res[!is.na(res) & nzchar(trimws(res))]
 
-  text <- paste(sections$analysis, sections$results)
+  text <- paste(sections$analysis, paste(res, collapse = " "))
   cited <- vapply(refs$pattern, grepl, logical(1), x = text, perl = TRUE)
   check_unlisted_citations(text, refs$pattern)
 
   structure(
     list(
       analysis = sections$analysis,
-      results = sections$results,
+      results = paste(res, collapse = "\n\n"),
+      results_sections = res,
       references = sort(refs$apa[cited]),
       facts = facts,
       model = answer$model,
       usage = answer$usage,
-      language = language
+      language = language,
+      inputs = list(ega = ega, boot = boot, data = data, hier = hier)
     ),
     class = "ega_report"
   )
@@ -147,7 +189,14 @@ print.ega_report <- function(x, ...) {
   } else {
     c("An\u00e1lisis de datos", "Resultados", "Referencias")
   }
-  cat(labels[1], "\n\n", x$analysis, "\n\n", labels[2], "\n\n", x$results, "\n", sep = "")
+  cat(labels[1], "\n\n", x$analysis, "\n\n", labels[2], "\n\n", sep = "")
+  secs <- x$results_sections
+  if (length(secs) && !is.null(names(secs))) {
+    heads <- ega_report_section_titles(x$language)
+    for (k in names(secs)) cat(heads[[k]], "\n\n", secs[[k]], "\n\n", sep = "")
+  } else {
+    cat(x$results, "\n", sep = "")
+  }
   if (length(x$references)) {
     cat("\n", labels[3], "\n\n", paste(x$references, collapse = "\n\n"), "\n", sep = "")
   }
@@ -157,6 +206,29 @@ print.ega_report <- function(x, ...) {
 # ---- facts read from the EGAnet objects -------------------------------------
 
 na_if_null <- function(x) if (is.null(x)) NA else x
+
+# Two community vectors describe the same partition when each community of one
+# matches exactly one community of the other, whatever their numbers.
+same_partition <- function(a, b) {
+  if (length(a) != length(b) || anyNA(a) || anyNA(b)) return(FALSE)
+  tab <- table(a, b) > 0
+  all(rowSums(tab) == 1) && all(colSums(tab) == 1)
+}
+
+# Group labels and sizes of EGAnet::invariance(). In EGAnet 2.x, $groups holds
+# the EGA of each group, not the labels.
+invariance_groups <- function(invariance) {
+  g <- invariance$groups
+  if (is.list(g) && !is.null(g$unique_groups)) {
+    sizes <- vapply(g$EGA, function(e) as.numeric(na_if_null(e$n)), numeric(1))
+    return(list(labels = as.character(g$unique_groups), sizes = as.list(sizes)))
+  }
+  if (is.atomic(g)) {
+    tb <- table(g)
+    return(list(labels = names(tb), sizes = as.list(stats::setNames(as.numeric(tb), names(tb)))))
+  }
+  list(labels = NULL, sizes = NULL)
+}
 
 ega_report_facts <- function(ega, boot, invariance) {
   net_methods <- attr(ega$network, "methods")
@@ -215,7 +287,7 @@ ega_report_facts <- function(ega, boot, invariance) {
     st <- boot$summary.table
     freq <- boot$frequency
     ds <- suppressMessages(EGAnet::dimensionStability(boot, IS.plot = FALSE))
-    same <- isTRUE(all.equal(unname(boot$EGA$wc[names(ega$wc)]), unname(ega$wc)))
+    same <- same_partition(ega$wc, boot$EGA$wc[names(ega$wc)])
     facts$bootEGA <- list(
       iterations = na_if_null(boot$iter),
       type = na_if_null(boot$type),
@@ -251,7 +323,8 @@ ega_report_facts <- function(ega, boot, invariance) {
       )
     })
     facts$invariance <- list(
-      groups = as.character(unique(invariance$groups)),
+      groups = invariance_groups(invariance)$labels,
+      group_sizes = invariance_groups(invariance)$sizes,
       comparisons = comparisons,
       notes = c(
         "Permutation test of the difference in network loadings between groups, item by item; p_BH is the p value with the Benjamini-Hochberg correction.",
@@ -279,12 +352,15 @@ ega_report_references <- function(facts) {
   refs <- data.frame(
     key = c("golino2017", "golino2020", "loadings2021", "tefi2021", "eganet", "r",
             "glasso2008", "epskamp2018", "walktrap2006", "leiden2019",
-            "bootega2021", "structural2020", "invariance2024"),
+            "bootega2021", "structural2020", "invariance2024",
+            "terwee2007", "uva2023", "hier2025", "wording2024"),
     cite = c("Golino & Epskamp, 2017", "Golino et al., 2020", "Christensen & Golino, 2021b",
              "Golino et al., 2021", paste0("Golino & Christensen, ", egy),
              paste0("R Core Team, ", ry), "Friedman et al., 2008", "Epskamp & Fried, 2018",
              "Pons & Latapy, 2006", "Traag et al., 2019", "Christensen & Golino, 2021a",
-             "Christensen et al., 2020", "Jamison et al., 2024"),
+             "Christensen et al., 2020", "Jamison et al., 2024",
+             "Terwee et al., 2007", "Christensen et al., 2023", "Jim\u00e9nez et al., 2025",
+             "Garcia-Pardina et al., 2024"),
     use = c(
       "exploratory graph analysis (EGA) as a method to estimate dimensions",
       "performance of EGA against traditional techniques to identify the number of factors",
@@ -298,7 +374,11 @@ ega_report_references <- function(facts) {
       "Leiden community detection algorithm",
       "bootstrap EGA (bootEGA), structural consistency and item stability",
       "structural consistency as different from internal consistency",
-      "metric invariance in EGA by permutation of network loadings"
+      "metric invariance in EGA by permutation of network loadings",
+      "floor and ceiling effects when more than 15% of the respondents choose the lowest or the highest option",
+      "unique variable analysis (UVA) to detect redundant items (local dependence) with weighted topological overlap",
+      "hierarchical EGA (hierEGA) for structures with lower-order and higher-order dimensions",
+      "random-intercept EGA (riEGA) to model wording (acquiescence) effects"
     ),
     apa = c(
       paste0("Golino, H. F., & Epskamp, S. (2017). Exploratory graph analysis: A new approach for estimating the number of dimensions in psychological research. PLOS ONE, 12(6), e0174035. https://doi.org/10.1371/journal.pone.0174035"),
@@ -313,14 +393,20 @@ ega_report_references <- function(facts) {
       "Traag, V. A., Waltman, L., & van Eck, N. J. (2019). From Louvain to Leiden: Guaranteeing well-connected communities. Scientific Reports, 9, Article 5233. https://doi.org/10.1038/s41598-019-41695-z",
       paste0("Christensen, A. P., & Golino, H. (2021a). Estimating the stability of psychological dimensions via bootstrap exploratory graph analysis: A Monte Carlo simulation and tutorial. Psych, 3(3), 479", nd, "500. https://doi.org/10.3390/psych3030032"),
       paste0("Christensen, A. P., Golino, H., & Silvia, P. J. (2020). A psychometric network perspective on the validity and validation of personality trait questionnaires. European Journal of Personality, 34(6), 1095", nd, "1108. https://doi.org/10.1002/per.2265"),
-      paste0("Jamison, L., Christensen, A. P., & Golino, H. F. (2024). Metric invariance in exploratory graph analysis via permutation testing. Methodology, 20(2), 144", nd, "186. https://doi.org/10.5964/meth.12877")
+      paste0("Jamison, L., Christensen, A. P., & Golino, H. F. (2024). Metric invariance in exploratory graph analysis via permutation testing. Methodology, 20(2), 144", nd, "186. https://doi.org/10.5964/meth.12877"),
+      paste0("Terwee, C. B., Bot, S. D. M., de Boer, M. R., van der Windt, D. A. W. M., Knol, D. L., Dekker, J., Bouter, L. M., & de Vet, H. C. W. (2007). Quality criteria were proposed for measurement properties of health status questionnaires. Journal of Clinical Epidemiology, 60(1), 34", nd, "42. https://doi.org/10.1016/j.jclinepi.2006.03.012"),
+      paste0("Christensen, A. P., Garrido, L. E., & Golino, H. (2023). Unique variable analysis: A network psychometrics method to detect local dependence. Multivariate Behavioral Research, 58(6), 1165", nd, "1182. https://doi.org/10.1080/00273171.2023.2194606"),
+      paste0("Jim\u00e9nez, M., Abad, F. J., Garcia-Garzon, E., Golino, H., Christensen, A. P., & Garrido, L. E. (2025). Dimensionality assessment in bifactor structures with multiple general factors: A network psychometrics approach. Psychological Methods, 30(4), 770", nd, "792. https://doi.org/10.1037/met0000590"),
+      paste0("Garcia-Pardina, A., Abad, F. J., Christensen, A. P., Golino, H., & Garrido, L. E. (2024). Dimensionality assessment in the presence of wording effects: A network psychometric and factorial approach. Behavior Research Methods, 56(6), 6179", nd, "6197. https://doi.org/10.3758/s13428-024-02348-w")
     ),
     pattern = c(
       two("Golino", "Epskamp", "2017"), etal("Golino", "2020"), two("Christensen", "Golino", "2021b"),
       etal("Golino", "2021"), two("Golino", "Christensen", egy),
       paste0("R\\s+Core\\s+Team[,\\s(]+", ry), etal("Friedman", "2008"), two("Epskamp", "Fried", "2018"),
       two("Pons", "Latapy", "2006"), etal("Traag", "2019"), two("Christensen", "Golino", "2021a"),
-      etal("Christensen", "2020"), etal("Jamison", "2024")
+      etal("Christensen", "2020"), etal("Jamison", "2024"),
+      etal("Terwee", "2007"), etal("Christensen", "2023"), etal("Jim(\u00e9|e)nez", "2025"),
+      etal("Garcia-Pardina", "2024")
     ),
     stringsAsFactors = FALSE
   )
@@ -333,6 +419,10 @@ ega_report_references <- function(facts) {
   if (identical(alg, "leiden")) keep <- c(keep, "leiden2019")
   if (!is.null(facts$bootEGA)) keep <- c(keep, "bootega2021", "structural2020")
   if (!is.null(facts$invariance)) keep <- c(keep, "invariance2024")
+  if (!is.null(facts$item_distribution)) keep <- c(keep, "terwee2007")
+  if (!is.null(facts$uva)) keep <- c(keep, "uva2023")
+  if (!is.null(facts$hierEGA)) keep <- c(keep, "hier2025")
+  if (!is.null(facts$riEGA)) keep <- c(keep, "wording2024")
   refs[refs$key %in% keep, , drop = FALSE]
 }
 
@@ -364,19 +454,35 @@ ega_report_prompt <- function(facts, refs, language) {
   )
 
   user <- paste0(
-    "Write in ", lang, " the two sections of a paper that report an exploratory graph analysis (EGA).\n\n",
-    "analysis: the data analysis subsection of the Method. Software and versions; how the network was estimated ",
-    "(correlation, network model and its selection, community detection algorithm); network loadings and their thresholds; ",
-    "TEFI; and, only if present in FACTS, bootEGA (number and type of replicates, structural consistency, item stability) ",
-    "and invariance (permutation test, Benjamini-Hochberg correction). Say what each criterion means in one clause.\n\n",
-    "results: number of dimensions and the items of each; TEFI; network loadings (range per dimension, items below .15 on ",
-    "their own dimension, cross-loadings that stand out); then, only if present, the bootEGA dimensions and their frequency, ",
-    "the structural consistency of each dimension and the items with the lowest stability; then, only if present, the ",
-    "invariance results.\n\n",
+    "Write in ", lang, " the data analysis and the results of a paper that reports an exploratory graph analysis (EGA).\n\n",
+    "analysis: the data analysis subsection of the Method, in three to five paragraphs. (1) Software and versions. ",
+    "(2) Only if present in FACTS, the preliminary item analysis: response distribution with the floor and ceiling ",
+    "criterion, and the redundancy analysis (UVA) with its cutoff. (3) How the network was estimated (correlation, ",
+    "network model and its selection, community detection algorithm), the network loadings and their thresholds, and ",
+    "TEFI, as one cohesive paragraph. (4) Only if present, bootEGA (number and type of replicates, structural consistency, ",
+    "item stability), invariance (permutation test, Benjamini-Hochberg correction), hierEGA and riEGA. Say what each ",
+    "criterion means in one clause and why it was chosen.\n\n",
+    "results: an object with one text per subsection, in this order. Write \"\" for a subsection whose facts are absent.\n",
+    "- items: response distribution (items above the floor or ceiling criterion, or that none was), then UVA ",
+    "(redundant pairs and whether the suggested items were kept or removed).\n",
+    "- dimensionality: number of dimensions, the items of each and TEFI.\n",
+    "- loadings: network loadings (range per dimension, items below .15 on their own dimension, cross-loadings that stand out).\n",
+    "- stability: bootEGA dimensions and their frequency, structural consistency of each dimension, items with the lowest stability.\n",
+    "- invariance: the permutation test between groups.\n",
+    "- additional: hierEGA (lower-order and higher-order dimensions and which lower dimensions form each higher one) and riEGA ",
+    "(wording effects: whether the random intercept model converged, the random intercept loadings and the dimensions after it).\n",
+    "Each figure and table listed in FACTS.figures_and_tables must be mentioned once, in the subsection given in its ",
+    "'section' field, by its label, e.g. \"(", if (language == "es") "Figura" else "Figure", " 1)\" or \"",
+    if (language == "es") "Tabla" else "Table", " 1 shows ...\". Do not describe what is not in FACTS.\n\n",
     "RULES\n",
-    "1. Use only the numbers in FACTS. You may count items or give ranges, but do not compute new statistics.\n",
-    "2. Two decimals. Decimal point. No leading zero for values that cannot exceed 1 (loadings, proportions, p).\n",
-    "3. Past tense, academic register, paragraphs separated by a blank line. No headings, lists, tables or markdown.\n",
+    "1. Use only the numbers in FACTS. You may count items or give ranges, but do not compute new statistics. ",
+    "Items are ordinal: never write means or standard deviations of items.\n",
+    "2. Two decimals. Decimal point. No leading zero for values that cannot exceed 1 (loadings, proportions, p). ",
+    "Percentages with one decimal; a proportion of bootEGA replicates may be written as a percentage (.97 as 97%). ",
+    "The bootEGA quantiles are the 2.5 and 97.5 percentiles of the number of dimensions.",
+    if (language == "es") " In Spanish write the plural \"\u00edtems\"." else "", "\n",
+    "3. Past tense, academic register, paragraphs separated by a blank line. No headings, lists, tables or markdown ",
+    "inside the texts.\n",
     "4. Cite only the sources below, attached to the idea they support, exactly in the form shown. Inside parentheses keep ",
     "the ampersand; in narrative citations write '", and_word, "' between two authors, e.g. Author ", and_word,
     " Author (Year). Do not write a reference list.\n",
@@ -390,7 +496,16 @@ ega_report_prompt <- function(facts, refs, language) {
 
 # ---- Claude Messages API ----------------------------------------------------
 
-claude_messages <- function(system, user, model_id, api_key, max_tokens = 16000) {
+claude_messages <- function(system, user, model_id, api_key, max_tokens = 16000,
+                            schema = NULL) {
+  if (is.null(schema)) {
+    schema <- list(
+      type = "object",
+      properties = list(analysis = list(type = "string"), results = list(type = "string")),
+      required = list("analysis", "results"),
+      additionalProperties = FALSE
+    )
+  }
   body <- list(
     model = model_id,
     max_tokens = max_tokens,
@@ -400,15 +515,7 @@ claude_messages <- function(system, user, model_id, api_key, max_tokens = 16000)
       effort = "medium",
       format = list(
         type = "json_schema",
-        schema = list(
-          type = "object",
-          properties = list(
-            analysis = list(type = "string"),
-            results = list(type = "string")
-          ),
-          required = list("analysis", "results"),
-          additionalProperties = FALSE
-        )
+        schema = schema
       )
     )
   )

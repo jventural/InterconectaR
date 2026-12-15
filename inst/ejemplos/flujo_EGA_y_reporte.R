@@ -135,14 +135,19 @@ if (Sys.getenv("ANTHROPIC_API_KEY") == "") {
 
 } else {
 
+  # Con todos los análisis de arriba el informe sale completo, como el de
+  # ExGraf: análisis preliminar (data y uva), dimensionalidad, cargas,
+  # estabilidad (boot), invarianza (inv) y análisis adicionales (hier y
+  # wording). Los que no pases simplemente no aparecen.
   informe <- ega_report(ega, boot, invariance = inv,
+                        data = items, uva = uva, hier = hier, wording = wording,
                         language = "es",   # "en" para inglés
                         model = "haiku")   # "opus" para Claude Opus 5.5
   print(informe)
 
-  # Guardar el informe en Word (título, fecha, análisis de datos, resultados
-  # y referencias en APA 7, como el informe de ExGraf). Necesita el paquete
-  # officer: install.packages("officer")
+  # Guardar el informe en Word: título, fecha, análisis de datos, resultados
+  # por secciones con sus figuras y la tabla de cargas, y referencias en
+  # APA 7. Necesita el paquete officer: install.packages("officer")
   ega_report_word(informe, "informe_EGA.docx", overwrite = TRUE)
 }
 

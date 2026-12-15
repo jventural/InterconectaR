@@ -8,6 +8,7 @@ ega_report_word(
   report,
   file = "informe_EGA.docx",
   title = NULL,
+  figures = TRUE,
   note = TRUE,
   overwrite = FALSE
 )
@@ -22,6 +23,14 @@ ega_report_word(
 AN\enc{Á}{A}LISIS EGA" in Spanish or "EGA ANALYSIS REPORT" in English,
 following the language of the report.}
 
+\item{figures}{Logical. If \code{TRUE} (default), the figures and the
+table of network loadings are drawn from the EGAnet objects and inserted
+in APA format at the end of the subsection that mentions them: the
+response distribution (when \code{data} was given to
+\code{ega_report()}), the network, the loadings table, the item
+stability (with \code{boot}) and the hierarchical structure (with
+\code{hier}).}
+
 \item{note}{Logical. If \code{TRUE} (default), a closing note says which
 model drafted the text and that it must be checked before it is used.}
 
@@ -34,7 +43,9 @@ The path of the file, invisibly.
 \description{
 Writes the text returned by \code{\link{ega_report}} to a Word file with the
 layout of the ExGraf report: a title, the date, the data analysis, the
-results and the reference list. The format follows APA 7: Times New Roman
+results by subsection (preliminary item analysis, dimensionality, network
+loadings, stability, invariance and additional analyses) with their
+figures and table, and the reference list. The format follows APA 7: Times New Roman
 12, double spacing, first-line indent in the body, hanging indent and
 italics in the references.
 }

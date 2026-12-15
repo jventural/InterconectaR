@@ -8,6 +8,10 @@ ega_report(
   ega,
   boot = NULL,
   invariance = NULL,
+  data = NULL,
+  uva = NULL,
+  hier = NULL,
+  wording = NULL,
   language = c("es", "en"),
   model = c("haiku", "opus"),
   api_key = Sys.getenv("ANTHROPIC_API_KEY")
@@ -18,11 +22,26 @@ ega_report(
 
 \item{boot}{Optional. The output of \code{EGAnet::bootEGA()} on the same
 data. Adds the bootstrap dimensions, structural consistency and item
-stability. Hierarchical results (\code{EGAnet::hierEGA()}) are not
-supported.}
+stability. A bootEGA run on a hierarchical model is not supported; give
+the hierEGA() output in \code{hier} instead.}
 
 \item{invariance}{Optional. The output of \code{EGAnet::invariance()}. Adds
 the permutation test of the network loadings between groups.}
+
+\item{data}{Optional. The data frame of item responses given to
+\code{EGA()}. Adds the preliminary item analysis: percentage of
+respondents in the lowest and highest option of each item, with the 15\\%
+floor and ceiling criterion (never means: the items are ordinal), and the
+figure of the response distribution in \code{\link{ega_report_word}}.}
+
+\item{uva}{Optional. The output of \code{EGAnet::UVA()}. Adds the redundant
+pairs of items and whether the suggested items were kept.}
+
+\item{hier}{Optional. The output of \code{EGAnet::hierEGA()}. Adds the
+lower-order and higher-order dimensions.}
+
+\item{wording}{Optional. The output of \code{EGAnet::riEGA()}. Adds the
+random-intercept model of wording effects.}
 
 \item{language}{Language of the text: \code{"es"} (Spanish, default) or
 \code{"en"} (English).}
@@ -37,12 +56,18 @@ environment variable \code{ANTHROPIC_API_KEY}.}
 A list of class \code{ega_report} with:
 \describe{
 \item{analysis}{Character. The data analysis section.}
-\item{results}{Character. The results section.}
+\item{results}{Character. The results section, all subsections together.}
+\item{results_sections}{Named character vector. One text per results
+subsection that has facts: \code{items}, \code{dimensionality},
+\code{loadings}, \code{stability}, \code{invariance},
+\code{additional}.}
 \item{references}{Character vector. APA 7 entries of the sources cited in
 the text, in alphabetical order.}
 \item{facts}{List. Everything that was sent to the model.}
 \item{model}{Character. The model that wrote the text.}
 \item{usage}{List. Input and output tokens of the request.}
+\item{inputs}{List. The EGAnet objects and data, used by
+\code{\link{ega_report_word}} to draw the figures and the table.}
 }
 Printing the object shows the two sections and the references; to save
 them in Word, use \code{\link{ega_report_word}}.

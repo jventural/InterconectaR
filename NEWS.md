@@ -2,10 +2,26 @@
 
 ## New function
 
-* `ega_report_word()`: saves the text of `ega_report()` as a Word document with the layout of the
-  ExGraf report (title, date, data analysis, results and references) in APA 7 format: Times New Roman
-  12, double spacing, first-line indent, hanging indent and italics in the references. Needs `officer`
+* `ega_report_word()`: saves the report of `ega_report()` as a Word document with the layout of the
+  ExGraf report: title, date, data analysis, results by subsection and references, in APA 7 format
+  (Times New Roman 12, double spacing, first-line indent, hanging indent and italics in the
+  references). It draws and inserts the figures (response distribution, network, item stability,
+  hierarchical structure) and an APA table of the standardized network loadings. Needs `officer`
   (added to Suggests).
+
+## Changes in `ega_report()`
+
+* New optional inputs, so the report covers what ExGraf reports: `data` (preliminary item analysis:
+  percentage in the lowest and highest option, 15% floor and ceiling criterion), `uva`
+  (`EGAnet::UVA()`), `hier` (`EGAnet::hierEGA()`) and `wording` (`EGAnet::riEGA()`). Four references
+  were added to the closed list after checking them in Crossref (Terwee et al., 2007; Christensen
+  et al., 2023; Jimenez et al., 2025; Garcia-Pardina et al., 2024).
+* The results come back by subsection in `results_sections` (preliminary item analysis,
+  dimensionality, network loadings, stability, invariance, additional analyses), and the text
+  mentions each figure and table by its number. `results` still holds the whole section.
+* Fixed: the facts of `invariance()` sent the network of each group instead of the group labels; they
+  now send the labels and the size of each group, and the request is about four times smaller.
+* Fixed: bootEGA was reported as different from EGA when the same communities had other numbers.
 
 # InterconectaR 1.4.0
 
