@@ -91,6 +91,8 @@ inv
 # ---- 7. Modelos avanzados ---------------------------------------------------
 
 # 7a. Jerarquía de dimensiones: ¿las dimensiones se agrupan en otras mayores?
+#     EGAnet avisa que hierEGA "is experimental": es un aviso de sus autores,
+#     no un error; la función puede cambiar en versiones futuras.
 hier <- hierEGA(items, scores = "network")
 hier
 
