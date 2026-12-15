@@ -9,6 +9,16 @@
 #  Paquetes (se instalan una sola vez):
 #    install.packages(c("EGAnet", "psych", "remotes"))
 #    remotes::install_github("jventural/InterconectaR")   # versión 1.4.0 o mayor
+#
+#  Avisos que pueden aparecer (no son errores):
+#    Si tu R no está actualizado, al cargar EGAnet y al terminar bootEGA(),
+#    invariance(), hierEGA() o riEGA() verás algo como
+#      Hubo 24 avisos (use warnings() para verlos)
+#    y warnings() dirá "package 'EGAnet' was built under R version ...".
+#    Significa que CRAN compiló el paquete con un R más nuevo que el tuyo.
+#    Los resultados son válidos. Se repite porque esas funciones trabajan en
+#    paralelo y cada núcleo vuelve a cargar el paquete. Se quita instalando
+#    la versión más reciente de R (https://cran.r-project.org).
 # =============================================================================
 
 library(EGAnet)
