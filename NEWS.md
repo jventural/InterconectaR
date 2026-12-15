@@ -1,3 +1,15 @@
+# InterconectaR 1.4.0
+
+## New function
+
+* `ega_report()`: drafts the data analysis and results sections of an exploratory graph analysis from
+  the objects of `EGAnet::EGA()`, and optionally `bootEGA()` and `invariance()`, with Claude
+  (Claude Haiku 5.5 by default, or Claude Opus 5.5 with `model = "opus"`), in Spanish or English.
+  The numbers are read in R and sent as fixed facts; the model only writes the prose. It may cite only a
+  closed list of references checked against Crossref, and the reference list is assembled in R from the
+  citations found in the text. The key is read from `ANTHROPIC_API_KEY`. New imports: `httr2`,
+  `jsonlite`.
+
 # InterconectaR 1.3.0
 
 ## New function
