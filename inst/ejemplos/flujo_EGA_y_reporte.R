@@ -115,17 +115,23 @@ wording
 #  Solo se envían resúmenes (cargas, estabilidades, pruebas), nunca las
 #  respuestas de las personas. Todo lo enviado queda en informe$facts.
 
-Sys.getenv("ANTHROPIC_API_KEY") != ""      # TRUE si la clave ya está cargada
+if (Sys.getenv("ANTHROPIC_API_KEY") == "") {
 
-informe <- ega_report(ega, boot, invariance = inv,
-                      language = "es",     # "en" para inglés
-                      model = "haiku")     # "opus" para Claude Opus 5.5
-informe
+  message("Falta la clave de la API: sigue los pasos 1 a 4 de arriba, ",
+          "reinicia R y vuelve a correr esta sección.")
 
-# Guardar el informe en un archivo de texto para pegarlo en Word
-writeLines(c("Análisis de datos", "", informe$analysis, "",
-             "Resultados", "", informe$results, "",
-             "Referencias", "", informe$references),
-           "informe_EGA.txt")
+} else {
+
+  informe <- ega_report(ega, boot, invariance = inv,
+                        language = "es",   # "en" para inglés
+                        model = "haiku")   # "opus" para Claude Opus 5.5
+  print(informe)
+
+  # Guardar el informe en un archivo de texto para pegarlo en Word
+  writeLines(c("Análisis de datos", "", informe$analysis, "",
+               "Resultados", "", informe$results, "",
+               "Referencias", "", informe$references),
+             "informe_EGA.txt")
+}
 
 # Es un borrador: revísalo contra informe$facts antes de usarlo.
