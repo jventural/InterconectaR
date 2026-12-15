@@ -1,3 +1,12 @@
+# InterconectaR 1.5.0
+
+## New function
+
+* `ega_report_word()`: saves the text of `ega_report()` as a Word document with the layout of the
+  ExGraf report (title, date, data analysis, results and references) in APA 7 format: Times New Roman
+  12, double spacing, first-line indent, hanging indent and italics in the references. Needs `officer`
+  (added to Suggests).
+
 # InterconectaR 1.4.0
 
 ## New function

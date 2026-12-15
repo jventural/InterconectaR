@@ -1,6 +1,6 @@
 Package: InterconectaR
-Version: 1.4.0
-Date: 2026-12-14
+Version: 1.5.0
+Date: 2026-12-15
 Title: Psychological Network Analysis and Psychometric Insights
 Encoding: UTF-8
 Authors@R: person("José", "Ventura-León",
@@ -70,6 +70,7 @@ Imports:
     wesanderson
 Suggests:
     bslib,
+    officer,
     powerly,
     psychonetrics,
     shiny,

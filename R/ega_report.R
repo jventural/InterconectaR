@@ -61,7 +61,8 @@
 #'   \item{model}{Character. The model that wrote the text.}
 #'   \item{usage}{List. Input and output tokens of the request.}
 #' }
-#' Printing the object shows the two sections and the references.
+#' Printing the object shows the two sections and the references; to save
+#' them in Word, use \code{\link{ega_report_word}}.
 #' @export
 #' @examples
 #' \dontrun{

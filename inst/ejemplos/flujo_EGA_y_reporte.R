@@ -1,6 +1,7 @@
 # =============================================================================
 #  Análisis de grafos exploratorio (EGA), fase por fase, como en ExGraf,
-#  y al final el informe redactado con Claude: InterconectaR::ega_report()
+#  y al final el informe redactado con Claude: InterconectaR::ega_report(),
+#  guardado en Word con ega_report_word()
 # =============================================================================
 #  Ejemplo: los 25 ítems del Big Five Inventory (psych::bfi), respuestas de
 #  1 a 6, con el sexo de cada persona para la invarianza.
@@ -139,11 +140,10 @@ if (Sys.getenv("ANTHROPIC_API_KEY") == "") {
                         model = "haiku")   # "opus" para Claude Opus 5.5
   print(informe)
 
-  # Guardar el informe en un archivo de texto para pegarlo en Word
-  writeLines(c("Análisis de datos", "", informe$analysis, "",
-               "Resultados", "", informe$results, "",
-               "Referencias", "", informe$references),
-             "informe_EGA.txt")
+  # Guardar el informe en Word (título, fecha, análisis de datos, resultados
+  # y referencias en APA 7, como el informe de ExGraf). Necesita el paquete
+  # officer: install.packages("officer")
+  ega_report_word(informe, "informe_EGA.docx", overwrite = TRUE)
 }
 
 # Es un borrador: revísalo contra informe$facts antes de usarlo.
